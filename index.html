@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <title>SmartCart PT</title>
+  <style>
+    body { font-family: Arial; background: #f6f6f6; padding: 20px; }
+    #produtos { margin-top: 20px; }
+    .item { background: white; padding: 10px; margin-bottom: 5px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h2>🛒 SmartCart PT</h2>
+  <p>Total: <span id="total">0.00</span> €</p>
+  <div id="produtos"></div>
+
+  <button onclick="pagar()">💳 Pagar Agora</button>
+  <div id="qr"></div>
+
+  <script>
+    async function atualizar() {
+      const res = await fetch("http://localhost:5000/produtos");
+      const data = await res.json();
+      let total = 0;
+      document.getElementById('produtos').innerHTML = '';
+      data.forEach(p => {
+        total += p.preco;
+        document.getElementById('produtos').innerHTML += `<div class='item'>${p.nome} — ${p.preco.toFixed(2)}€</div>`;
+      });
+      document.getElementById('total').innerText = total.toFixed(2);
+    }
+
+    async function pagar() {
+      const res = await fetch("http://api.qrserver.com/v1/create-qr-code/?data=Pagamento+SmartCart+PT&size=150x150");
+      document.getElementById('qr').innerHTML = `<img src="${res.url}" />`;
+      document.getElementById('produtos').innerHTML = '';
+      document.getElementById('total').innerText = '0.00';
+    }
+
+    setInterval(atualizar, 2000);
+  </script>
+</body>
+</html>
